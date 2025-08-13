@@ -1,0 +1,53 @@
+"""
+Константы приложения.
+"""
+
+# HTTP статус коды
+HTTP_200_OK = 200
+HTTP_400_BAD_REQUEST = 400
+HTTP_404_NOT_FOUND = 404
+HTTP_409_CONFLICT = 409
+HTTP_422_UNPROCESSABLE_ENTITY = 422
+HTTP_500_INTERNAL_SERVER_ERROR = 500
+
+# Кэш
+CACHE_KEY_PREFIX = "price"
+CACHE_DEFAULT_TTL = 60
+
+# Валидация
+MAX_QUANTITY = 10000
+MIN_QUANTITY = 1
+MAX_SKU_LENGTH = 64
+MAX_STORE_CODE_LENGTH = 32
+
+# Типы правил акций
+PROMOTION_RULE_TYPES = ("percent", "fixed", "bundle")
+
+# Селекторы акций
+SELECTOR_FIELDS = ("sku", "store_id", "store_code", "min_qty", "mode")
+
+# Логирование
+LOG_FORMAT = "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+LOG_LEVELS = ("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL")
+
+# API
+API_PREFIX = "/api/v1"
+DEFAULT_RATE_LIMIT = 100
+
+# База данных
+DB_POOL_SIZE = 10
+DB_MAX_OVERFLOW = 20
+DB_POOL_TIMEOUT = 30
+
+# Redis
+REDIS_DEFAULT_DB = 0
+REDIS_SOCKET_TIMEOUT = 5
+REDIS_SOCKET_CONNECT_TIMEOUT = 5
+
+# Безопасность
+SECRET_KEY_MIN_LENGTH = 32
+ACCESS_TOKEN_EXPIRE_MINUTES = 30
+
+# Мониторинг
+HEALTH_CHECK_TIMEOUT = 5
+METRICS_UPDATE_INTERVAL = 60
