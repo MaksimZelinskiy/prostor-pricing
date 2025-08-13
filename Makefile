@@ -1,25 +1,26 @@
-.PHONY: help install test lint format clean docker-build docker-up docker-down docker-logs
+.PHONY: help install test lint format clean up down build logs migrate seed
+
+PYTHON := python
+PIP := pip
 
 help: ## Показать справку
-	@echo "Доступные команды:"
-	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
+	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | \
+	awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-18s\033[0m %s\n", $$1, $$2}'
 
 install: ## Установить зависимости
-	pip install -r requirements.txt
+	$(PIP) install -r requirements.txt
 
-test: ## Запустить тесты
-	pytest tests/ -v --cov=app --cov-report=html
+test: ## Запустить тесты локально
+	PYTHONPATH=. pytest -v --no-cov --maxfail=1 --disable-warnings
 
-test-unit: ## Запустить только unit тесты
-	pytest tests/ -v -m "unit" --cov=app
-
-test-integration: ## Запустить только integration тесты
-	pytest tests/ -v -m "integration" --cov=app
+test-cov: ## Запустить тесты с покрытием
+	PYTHONPATH=. pytest -v --cov=app --cov-report=term-missing
 
 lint: ## Проверить код линтерами
 	flake8 app/ tests/
 	mypy app/
 	black --check app/ tests/
+	isort --check app/ tests/
 
 format: ## Отформатировать код
 	black app/ tests/
@@ -27,47 +28,27 @@ format: ## Отформатировать код
 
 clean: ## Очистить временные файлы
 	find . -type f -name "*.pyc" -delete
-	find . -type d -name "__pycache__" -delete
-	find . -type d -name "*.egg-info" -exec rm -rf {} +
-	rm -rf .pytest_cache/
-	rm -rf htmlcov/
-	rm -rf .coverage
+	find . -type d -name "__pycache__" -exec rm -rf {} +
+	rm -rf .pytest_cache .coverage htmlcov
 
-docker-build: ## Собрать Docker образ
+# Docker
+build: ## Собрать образы
 	docker-compose build --no-cache
 
-docker-up: ## Запустить контейнеры
+up: ## Запустить контейнеры
 	docker-compose up -d
 
-docker-down: ## Остановить контейнеры
+down: ## Остановить контейнеры
 	docker-compose down
 
-docker-logs: ## Показать логи контейнеров
+logs: ## Показать логи контейнеров
 	docker-compose logs -f
 
-docker-test: ## Запустить тесты в Docker
-	docker-compose exec api pytest tests/ -v
+docker-test: ## Запустить тесты внутри контейнера
+	docker-compose exec api pytest -v
 
 migrate: ## Применить миграции
 	docker-compose exec api alembic upgrade head
 
-migrate-create: ## Создать новую миграцию
-	docker-compose exec api alembic revision --autogenerate -m "$(message)"
-
-seed: ## Заполнить базу тестовыми данными
+seed: ## Заполнить БД демо-данными
 	docker-compose exec api python -m seeds.demo_data
-
-api-test: ## Протестировать API
-	curl -X POST "http://localhost:8000/calculate-price" \
-		-H "Content-Type: application/json" \
-		-d '{"product_sku": "ABC-123", "store_code": "K01", "qty": 3}'
-
-health-check: ## Проверить здоровье сервиса
-	curl -X GET "http://localhost:8000/health"
-
-metrics: ## Получить метрики
-	curl -X GET "http://localhost:8000/metrics"
-
-dev-setup: install format lint ## Настройка окружения разработки
-
-ci: lint test ## Запустить CI pipeline
